@@ -1,0 +1,17 @@
+{
+  "basepath": "EinkTownContrast/",
+  "images": [
+    {
+      "frame": 0,
+      "file": "tpthchk-0.png"
+    },
+    {
+      "frame": 1,
+      "file": "tpthchk-1.png"
+    },
+    {
+      "frame": 2,
+      "file": "tpthchk-2.png"
+    }
+  ]
+}

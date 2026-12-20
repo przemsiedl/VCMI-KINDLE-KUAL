@@ -1,0 +1,36 @@
+{
+  "adventure": {
+    "terrainAnimation": false,
+    "objectAnimation": true,
+    "heroMoveTime": 0,
+    "enemyMoveTime": 0,
+    "smoothDragging": false
+  },
+  "battle": {
+    "animationSpeed": 0.4,
+    "cellBorders": true
+  },
+  "general": {
+    "music": 5,
+    "sound": 5,
+    "language": "english",
+    "playerName": "Player"
+  },
+  "video": {
+    "driver": "software",
+    "showIntro": false,
+    "spellbookAnimation": false,
+    "fullscreen": false,
+    "screenRes": {
+      "width": 800,
+      "height": 600
+    },
+    "cursor": "software"
+  },
+  "server": {
+    "useProcess": false
+  },
+  "gameTweaks": {
+    "skipAdventureMapAnimations": true
+  }
+}

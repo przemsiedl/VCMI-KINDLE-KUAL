@@ -1,0 +1,3 @@
+[submodule "vcmi"]
+	path = vendor/vcmi
+	url = https://github.com/vcmi/vcmi.git

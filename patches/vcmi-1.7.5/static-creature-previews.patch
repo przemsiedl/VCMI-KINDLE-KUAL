@@ -1,0 +1,51 @@
+--- a/client/widgets/MiscWidgets.cpp
++++ b/client/widgets/MiscWidgets.cpp
+@@ -10,6 +10,8 @@
+ #include "StdInc.h"
+ #include "MiscWidgets.h"
+ 
++#include <cstdlib>
++
+ #include "CComponent.h"
+ 
+ #include "../GameEngine.h"
+@@ -671,6 +673,21 @@
+ 	pos = r + pos.topLeft();
+ }
+ 
++namespace
++{
++class StaticEInkCreaturePreview final : public CCreatureAnim
++{
++public:
++	explicit StaticEInkCreaturePreview(const AnimationPath & name)
++		: CCreatureAnim(0, 0, name)
++	{
++		removeUsedEvents(TIME);
++	}
++
++	void tick(uint32_t) override {}
++};
++}
++
+ CCreaturePic::CCreaturePic(int x, int y, const CCreature * cre, bool Big, bool Animated)
+ {
+ 	OBJECT_CONSTRUCTION;
+@@ -694,9 +711,15 @@
+ 		bg = std::make_shared<CPicture>((*LIBRARY->townh)[faction]->creatureBg130);
+ 	else
+ 		bg = std::make_shared<CPicture>((*LIBRARY->townh)[faction]->creatureBg120);
+-	anim = std::make_shared<CCreatureAnim>(0, 0, cre->animDefName);
++	const char * profile = std::getenv("KINDLE_HEROES_EINK");
++	const bool freezePreview = profile && (std::string_view(profile) == "static" || std::string_view(profile) == "slow");
++	if(freezePreview)
++		anim = std::make_shared<StaticEInkCreaturePreview>(cre->animDefName);
++	else
++		anim = std::make_shared<CCreatureAnim>(0, 0, cre->animDefName);
+ 	anim->clipRect(cre->isDoubleWide()?170:150, 155, bg->pos.w, bg->pos.h);
+-	anim->startPreview(cre->hasBonusOfType(BonusType::SIEGE_WEAPON));
++	if(!freezePreview)
++		anim->startPreview(cre->hasBonusOfType(BonusType::SIEGE_WEAPON));
+ 
+ 	amount = std::make_shared<CLabel>(bg->pos.w, bg->pos.h, FONT_MEDIUM, ETextAlignment::BOTTOMRIGHT, Colors::WHITE);
+ 

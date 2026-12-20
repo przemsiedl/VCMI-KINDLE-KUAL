@@ -1,0 +1,50 @@
+--- a/client/battle/CreatureAnimation.cpp
++++ b/client/battle/CreatureAnimation.cpp
+@@ -18,6 +18,7 @@
+ #include "../render/Canvas.h"
+ #include "../render/ColorFilter.h"
+ #include "../render/Colors.h"
++#include "../render/EInkMapFlags.h"
+ #include "../render/IRenderHandler.h"
+ 
+ static const ColorRGBA creatureBlueBorder = { 0, 255, 255, 255 };
+@@ -340,10 +341,14 @@
+ 
+ 	if(image)
+ 	{
+-		if (isIdle())
++		if (!isIdle())
++			image->setOverlayColor(Colors::TRANSPARENCY);
++		else if (EInkMapFlags::enabled() && border == creatureGoldBorder)
++			image->setOverlayColor(ColorRGBA(255, 255, 255, 255));
++		else if (EInkMapFlags::enabled() && border == creatureBlueBorder)
++			image->setOverlayColor(ColorRGBA(134, 134, 134, 220));
++		else
+ 			image->setOverlayColor(genBorderColor(getBorderStrength(elapsedTime), border));
+-		else
+-			image->setOverlayColor(Colors::TRANSPARENCY);
+ 
+ 		image->setEffectColor(effectColor);
+ 		image->setAlpha(transparency);
+--- a/client/battle/BattleStacksController.cpp
++++ b/client/battle/BattleStacksController.cpp
+@@ -20,6 +20,7 @@
+ #include "BattleSiegeController.h"
+ #include "BattleWindow.h"
+ #include "CreatureAnimation.h"
++#include "../render/EInkMapFlags.h"
+ 
+ #include "../CPlayerInterface.h"
+ #include "../GameEngine.h"
+@@ -843,7 +844,10 @@
+ 			continue;
+ 
+ 		owner.windowObject->updateStackInfoWindow(newStacks.size() == 1 && vstd::find_pos(newStacks, stack) == 0 ? stack : nullptr);
+-		stackAnimation[stack->unitId()]->setBorderColor(AnimationControls::getBlueBorder());
++		// In E Ink profiles, hovering the active stack must not replace its
++		// permanent white outline with the darker target outline.
++		if (!EInkMapFlags::enabled() || stack != activeStack)
++			stackAnimation[stack->unitId()]->setBorderColor(AnimationControls::getBlueBorder());
+ 		if (stackAnimation[stack->unitId()]->framesInGroup(ECreatureAnimType::MOUSEON) > 0 && stack->alive() && !stack->isFrozen())
+ 			stackAnimation[stack->unitId()]->playOnce(ECreatureAnimType::MOUSEON);
+ 	}

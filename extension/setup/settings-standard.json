@@ -1,0 +1,19 @@
+{
+  "video": {
+    "driver": "software",
+    "showIntro": false,
+    "fullscreen": false,
+    "cursor": "software",
+    "screenRes": {
+      "width": 800,
+      "height": 600
+    }
+  },
+  "server": {
+    "useProcess": false
+  },
+  "general": {
+    "language": "english",
+    "playerName": "Player"
+  }
+}

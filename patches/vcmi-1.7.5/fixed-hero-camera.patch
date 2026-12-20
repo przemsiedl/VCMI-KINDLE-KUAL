@@ -1,0 +1,64 @@
+--- a/client/mapView/MapViewController.cpp
++++ b/client/mapView/MapViewController.cpp
+@@ -196,7 +196,8 @@
+ 
+ 		Point positionCurr = vstd::lerp(positionFrom, positionDest, movementContext->progress);
+ 
+-		setViewCenter(positionCurr, movementContext->tileDest.z);
++		if(hero->getOwner() != GAME->interface()->playerID || !settings["adventure"]["fixedHeroCamera"].Bool())
++			setViewCenter(positionCurr, movementContext->tileDest.z);
+ 	}
+ 
+ 	if(teleportContext)
+@@ -254,7 +255,8 @@
+ 		if(movementContext->progress >= 0.999)
+ 		{
+ 			logGlobal->debug("Ending movement animation");
+-			setViewCenter(hero->getSightCenter());
++			if(hero->getOwner() != GAME->interface()->playerID || !settings["adventure"]["fixedHeroCamera"].Bool())
++				setViewCenter(hero->getSightCenter());
+ 
+ 			removeObject(context->getObject(movementContext->target));
+ 			addObject(context->getObject(movementContext->target));
+@@ -575,7 +577,8 @@
+ 	else // instant movement
+ 	{
+ 		addObject(movingObject);
+-		setViewCenter(movingObject->visitablePos());
++		if(obj->getOwner() != GAME->interface()->playerID || !settings["adventure"]["fixedHeroCamera"].Bool())
++			setViewCenter(movingObject->visitablePos());
+ 	}
+ }
+ 
+--- a/client/adventureMap/AdventureMapShortcuts.cpp
++++ b/client/adventureMap/AdventureMapShortcuts.cpp
+@@ -182,8 +182,10 @@
+ 
+ void AdventureMapShortcuts::toggleTrackHero()
+ {
+-	Settings s = settings.write["session"];
+-	s["adventureTrackHero"].Bool() = !settings["session"]["adventureTrackHero"].Bool();
++	const bool enabled = !settings["adventure"]["fixedHeroCamera"].Bool();
++	Settings s = settings.write["adventure"];
++	s["fixedHeroCamera"].Bool() = enabled;
++	logGlobal->info("KINDLE_FIXED_HERO_CAMERA %s", enabled ? "on" : "off");
+ }
+ 
+ void AdventureMapShortcuts::toggleGrid()
+--- a/config/schemas/settings.json
++++ b/config/schemas/settings.json
+@@ -418,8 +418,12 @@
+ 			"type" : "object",
+ 			"additionalProperties" : false,
+ 			"default" : {},
+-			"required" : [ "heroMoveTime", "enemyMoveTime", "scrollSpeedPixels", "heroReminder", "quickCombat", "objectAnimation", "terrainAnimation", "forceQuickCombat", "borderScroll", "leftButtonDrag", "rightButtonDrag", "smoothDragging", "backgroundDimLevel", "hideBackground", "backgroundDimSmallWindows", "tileZoom", "minimapShowHeroes", "showMovePath" ],
+-			"properties" : {
++			"required" : [ "fixedHeroCamera", "heroMoveTime", "enemyMoveTime", "scrollSpeedPixels", "heroReminder", "quickCombat", "objectAnimation", "terrainAnimation", "forceQuickCombat", "borderScroll", "leftButtonDrag", "rightButtonDrag", "smoothDragging", "backgroundDimLevel", "hideBackground", "backgroundDimSmallWindows", "tileZoom", "minimapShowHeroes", "showMovePath" ],
++			"properties" : {
++				"fixedHeroCamera" : {
++					"type" : "boolean",
++					"default" : false
++				},
+ 				"heroMoveTime" : {
+ 					"type" : "number",
+ 					"default" : 150

@@ -1,0 +1,11 @@
+{
+  "name": "E Ink: Bright Hero Bars",
+  "author": "Kindle E Ink",
+  "description": "Bright mana and movement fill with a dark outline and unfilled area.",
+  "version": "1.0.0",
+  "modType": "Graphical",
+  "compatibility": {
+    "min": "1.7.5",
+    "max": "1.7.5"
+  }
+}

@@ -1,0 +1,13 @@
+* -text
+*.md text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.xml text eol=lf
+*.c text eol=lf
+extension/bin/*-host text eol=lf
+extension/bin/xkbcomp text eol=lf
+*.patch text eol=lf
+Dockerfile text eol=lf
+.gitmodules text eol=lf
+*.sha256 text eol=lf

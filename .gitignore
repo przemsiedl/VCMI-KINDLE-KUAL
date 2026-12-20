@@ -1,0 +1,19 @@
+# Original game data, saves, generated graphics and local state.
+/extension/profile/
+/extension/engine/Mods/eink-white-cursors/
+/extension/setup/eink/*.zip
+*.lod
+*.snd
+*.vid
+*.h3m
+*.vsgm1
+*.img
+*.log
+__pycache__/
+*.pyc
+/extension/input-trace.jsonl
+/build/
+/dist/
+*.vcgm1
+*.vsgm2
+/extension/engine/Mods/eink-map-flags/

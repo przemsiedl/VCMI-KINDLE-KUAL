@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+base=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+set -- "$base/engine/vcmiclient" "$@"
+if [ "$KINDLE_HOST_PLAY" = 1 ]; then
+    [ -s "$base/lib/libvcmi-local.so" ] || exit 1
+    set -- --preload "$base/lib/libvcmi-local.so" "$@"
+fi
+set -- "$base/lib/ld-linux-armhf.so.3" --inhibit-cache --library-path "$base/lib" "$@"
+if [ -n "$KINDLE_TEST_EMULATOR" ]; then exec "$KINDLE_TEST_EMULATOR" "$@"; fi
+exec "$@"

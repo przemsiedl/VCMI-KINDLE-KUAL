@@ -1,0 +1,109 @@
+{
+  "basepath": "EinkHeroBars/",
+  "images": [
+    {
+      "frame": 0,
+      "file": "hero-bar-00.png"
+    },
+    {
+      "frame": 1,
+      "file": "hero-bar-01.png"
+    },
+    {
+      "frame": 2,
+      "file": "hero-bar-02.png"
+    },
+    {
+      "frame": 3,
+      "file": "hero-bar-03.png"
+    },
+    {
+      "frame": 4,
+      "file": "hero-bar-04.png"
+    },
+    {
+      "frame": 5,
+      "file": "hero-bar-05.png"
+    },
+    {
+      "frame": 6,
+      "file": "hero-bar-06.png"
+    },
+    {
+      "frame": 7,
+      "file": "hero-bar-07.png"
+    },
+    {
+      "frame": 8,
+      "file": "hero-bar-08.png"
+    },
+    {
+      "frame": 9,
+      "file": "hero-bar-09.png"
+    },
+    {
+      "frame": 10,
+      "file": "hero-bar-10.png"
+    },
+    {
+      "frame": 11,
+      "file": "hero-bar-11.png"
+    },
+    {
+      "frame": 12,
+      "file": "hero-bar-12.png"
+    },
+    {
+      "frame": 13,
+      "file": "hero-bar-13.png"
+    },
+    {
+      "frame": 14,
+      "file": "hero-bar-14.png"
+    },
+    {
+      "frame": 15,
+      "file": "hero-bar-15.png"
+    },
+    {
+      "frame": 16,
+      "file": "hero-bar-16.png"
+    },
+    {
+      "frame": 17,
+      "file": "hero-bar-17.png"
+    },
+    {
+      "frame": 18,
+      "file": "hero-bar-18.png"
+    },
+    {
+      "frame": 19,
+      "file": "hero-bar-19.png"
+    },
+    {
+      "frame": 20,
+      "file": "hero-bar-20.png"
+    },
+    {
+      "frame": 21,
+      "file": "hero-bar-21.png"
+    },
+    {
+      "frame": 22,
+      "file": "hero-bar-22.png"
+    },
+    {
+      "frame": 23,
+      "file": "hero-bar-23.png"
+    },
+    {
+      "frame": 24,
+      "file": "hero-bar-24.png"
+    },
+    {
+      "frame": 25,
+      "file": "hero-bar-25.png"
+    }
+  ]
+}

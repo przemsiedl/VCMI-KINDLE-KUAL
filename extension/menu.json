@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "name": "VCMI for Kindle",
+      "priority": 3,
+      "items": [
+        {
+          "name": "Play (E Ink)",
+          "priority": 1,
+          "action": "/bin/sh",
+          "params": "-c 'root=; for d in /mnt/us/extensions/*; do [ -d \"$d\" ] && [ ! -L \"$d\" ] && [ -f \"$d/config.xml\" ] && [ -f \"$d/bin/launch-vcmi.sh\" ] || continue; grep -qF \"<id>vcmi-kindle</id>\" \"$d/config.xml\" || continue; if [ -n \"$root\" ]; then echo \"VCMI: multiple installations found; keep only one\" >&2; exit 1; fi; root=$d; done; if [ -z \"$root\" ]; then echo \"VCMI: installation not found\" >&2; exit 1; fi; exec /bin/sh \"$root/bin/launch-vcmi.sh\" play \"$@\"' vcmi-kual static"
+        },
+        {
+          "name": "Play (E Ink: Slow Animations)",
+          "priority": 2,
+          "action": "/bin/sh",
+          "params": "-c 'root=; for d in /mnt/us/extensions/*; do [ -d \"$d\" ] && [ ! -L \"$d\" ] && [ -f \"$d/config.xml\" ] && [ -f \"$d/bin/launch-vcmi.sh\" ] || continue; grep -qF \"<id>vcmi-kindle</id>\" \"$d/config.xml\" || continue; if [ -n \"$root\" ]; then echo \"VCMI: multiple installations found; keep only one\" >&2; exit 1; fi; root=$d; done; if [ -z \"$root\" ]; then echo \"VCMI: installation not found\" >&2; exit 1; fi; exec /bin/sh \"$root/bin/launch-vcmi.sh\" play \"$@\"' vcmi-kual slow"
+        }
+      ]
+    }
+  ]
+}
