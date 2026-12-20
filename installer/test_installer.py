@@ -3,19 +3,15 @@ import json
 import subprocess
 import sys
 import tempfile
-import zipfile
+import shutil
 
-repo=Path(sys.argv[1])
-game=Path(sys.argv[2])
-z=repo/"dist/VCMI-Kindle-KUAL-v1.0.1.zip"
-with tempfile.TemporaryDirectory(prefix="vcmi-v101-installer-test-") as tmp:
+game=Path(sys.argv[1])
+exe_source=Path(sys.argv[2])
+with tempfile.TemporaryDirectory(prefix="vcmi-v102-installer-test-") as tmp:
     root=Path(tmp).resolve()
-    package=root/"package"
-    with zipfile.ZipFile(z) as f:
-        assert "Install-Vcmi-Kindle.exe" in f.namelist()
-        assert not any("/profile/" in n.lower() or n.lower().endswith((".lod",".h3m")) for n in f.namelist())
-        f.extractall(package)
-    exe=package/"Install-Vcmi-Kindle.exe"
+    exe=root/"Installer With No Companion Files.exe"
+    shutil.copyfile(exe_source,exe)
+    assert list(root.iterdir()) == [exe]
     drive=root/"mock-kindle"
     ext=drive/"extensions"
     ext.mkdir(parents=True)
@@ -52,4 +48,4 @@ with tempfile.TemporaryDirectory(prefix="vcmi-v101-installer-test-") as tmp:
     assert save.read_text()=="test-only" and (config/"test-marker").read_text()=="preferences"
     assert (ext/"unrelated-extension/KEEP").read_text()=="unchanged"
     assert not list(drive.glob(".vcmi-kindle-install-*"))
-    print("Standalone EXE verified from ZIP: fresh install, confirmation guard, update, backup and preserved save/settings")
+    print("Standalone EXE verified with no companion files: fresh install, confirmation guard, update, backup and preserved save/settings")

@@ -10,10 +10,6 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM_AUDIO = "extension/engine/Mods/vcmi/Content/Sounds/we5.wav"
 UPSTREAM_AUDIO_BLOB = b"47901221e184fd2074be4aad377096b2d0aaa57b"
-INSTALL_FILES = ("README.md", "docs", "tools/prepare-game-data.py", "tools/animation-frames.json",
-                 "tools/make-white-cursors.py", "tools/make-map-flags.py",
-                 "tools/make-town-contrast.py", "tools/make-hero-bars.py",
-                 "installer/Install-Vcmi-Kindle.exe")
 PRIVATE = re.compile(r"(?:^|/)(?:profile|saves|maps|mp3|__pycache__)(?:/|$)|"
                      r"\.(?:lod|snd|vid|h3m|img|vsgm\d|vcgm\d|log|zip|7z|mp3|wav|pyc)$", re.I)
 
@@ -24,7 +20,7 @@ def git(*args):
 
 
 def collect():
-    entries = git("ls-files", "-z", "--stage", "--", "extension", *INSTALL_FILES).split(b"\0")
+    entries = git("ls-files", "-z", "--stage", "--", "extension", "docs").split(b"\0")
     selected = {}
     for entry in filter(None, entries):
         metadata, raw_path = entry.split(b"\t", 1)
@@ -43,12 +39,9 @@ def collect():
     return selected
 
 
-def make_archive():
+def make_archive(target):
     selected = collect()
     command = ["git", "-c", f"safe.directory={ROOT.as_posix()}", "-C", str(ROOT), "cat-file", "--batch"]
-    dist = ROOT / "dist"
-    dist.mkdir(exist_ok=True)
-    target = dist / "VCMI-Kindle-KUAL-v1.0.1.zip"
     partial = target.with_suffix(".zip.tmp")
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as blobs:
         with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED, compresslevel=5) as archive:
@@ -61,8 +54,6 @@ def make_archive():
                 remaining = int(length)
                 if name.startswith("extension/"):
                     dest = PurePosixPath("vcmi-kindle", *PurePosixPath(name).parts[1:]).as_posix()
-                elif name == "installer/Install-Vcmi-Kindle.exe":
-                    dest = "Install-Vcmi-Kindle.exe"
                 else:
                     dest = name
                 item = zipfile.ZipInfo(dest)
@@ -90,5 +81,6 @@ def make_archive():
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    make_archive()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="Temporary installer payload ZIP")
+    make_archive(parser.parse_args().output)

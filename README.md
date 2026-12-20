@@ -1,18 +1,18 @@
-# VCMI for Kindle (KUAL) — V1.0.1
+# VCMI for Kindle (KUAL) — V1.0.2
 
 Run Heroes of Might and Magic III with **VCMI 1.7.5** on a Kindle Paperwhite 11 (PW5), natively on the Kindle host. The extension includes the ARM hard-float engine and a private runtime. It does not need a Debian image, chroot or SSH. Tested on firmware 5.19.2; other models or releases are not verified.
 
 ## Install on Windows
 
-1. Extract the entire release ZIP. Do not start the installer from inside the ZIP.
-2. Close the game on the Kindle and connect it by USB.
-3. Double-click **Install-Vcmi-Kindle.exe**. Select the folder of your installed
+1. Close the game on the Kindle and connect it by USB.
+2. Double-click **Install-Vcmi-Kindle.exe**. The EXE contains the extension;
+   no ZIP or companion folder is required. Select the folder of your installed
    **Heroes III Complete** or **Shadow of Death** (not the 2015 HD Edition),
    then the Kindle's **extensions** folder, such as `D:\extensions`.
-4. Click **Install**. The installer copies the engine, imports your own game
+3. Click **Install**. The installer copies the engine, imports your own game
    data and generates the E Ink assets locally. No Python, Internet connection,
    image, or SSH access is needed to run it.
-5. Safely eject the Kindle. In KUAL, open **VCMI for Kindle → Play (E Ink)** or
+4. Safely eject the Kindle. In KUAL, open **VCMI for Kindle → Play (E Ink)** or
    **Play (E Ink: Slow Animations)**.
 
 An existing VCMI for Kindle installation is updated only after you confirm.
@@ -96,13 +96,7 @@ cross-build environment, run `bash build-scripts/build-vcmi.sh` directly. Use
 compiler. `JOBS` defaults to 1.
 
 Run `python3 tools/test-hero-input.py` and `python3 tools/check-menu.py` for the
-launcher checks (the latter requires POSIX `sh`). Run
-`python3 build-scripts/package-kual.py` from the committed repository to create
-`dist/VCMI-Kindle-KUAL-v1.0.1.zip` from the Git index. The ZIP includes the standalone Windows installer, extension,
-English instructions, license notices, and the manual preparation tools.
-The package
-excludes the installed profile, saved games, and generated assets derived from
-commercial game data; run the local data preparation step after extraction.
+launcher checks (the latter requires POSIX `sh`). The installer packages the Git index, excluding installed profiles, saved games, and commercial game assets.
 
 On Windows, rebuild the installer using a Python development environment with
 PyInstaller 6.22.3:
@@ -111,7 +105,7 @@ PyInstaller 6.22.3:
 .\build-scripts\build-windows-installer.ps1 -Python python
 ```
 
-The packaged installer runs on 64-bit Windows. The included Kindle engine is
+The build writes the standalone EXE to `dist/v1.0.2/`. Run that file directly; there is no companion ZIP. The installer runs on 64-bit Windows. The included Kindle engine is
 a separate 32-bit ARM hard-float binary.
 
 ## Engine patches

@@ -19,7 +19,7 @@ import zipfile
 FROZEN=getattr(sys,"frozen",False)
 HOME=Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parents[1]
 TOOLS=(Path(sys._MEIPASS) if FROZEN else HOME)/"tools"
-VERSION="1.0.1"
+VERSION="1.0.2"
 APP_ID="vcmi-kindle"
 REQUIRED=("config.xml","menu.json","bin/launch-vcmi.sh","engine/vcmiclient",
           "profile/data/vcmi/Data/H3bitmap.lod","profile/data/vcmi/Data/H3sprite.lod",
@@ -44,10 +44,11 @@ def identify(path):
 
 
 def source_payload():
-    for path in (HOME/"vcmi-kindle",HOME/"extension"):
+    base = Path(sys._MEIPASS) if FROZEN else HOME
+    for path in (base / ("vcmi-kindle" if FROZEN else "extension"),):
         if identify(path)==APP_ID and (path/"bin/launch-vcmi.sh").is_file():
             return path
-    raise ValueError("Extract the entire ZIP before opening Install-Vcmi-Kindle.exe.")
+    raise ValueError("Installer files are missing or damaged. Get a fresh copy of the installer.")
 
 
 def game_data(game):
