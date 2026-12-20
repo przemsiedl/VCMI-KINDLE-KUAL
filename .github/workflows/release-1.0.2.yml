@@ -2,6 +2,9 @@ name: Publish VCMI for Kindle 1.0.2
 on:
   push:
     tags: [v1.0.2]
+    branches: [main]
+    paths: ['.github/workflows/release-1.0.2.yml']
+concurrency: vcmi-release-1.0.2
 permissions:
   contents: read
 jobs:
@@ -12,6 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: v1.0.2
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -37,7 +41,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $dir = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/kindle-sources"
           $archives = @(
-            @{root='.'; ref=$env:GITHUB_SHA; name='kindle-build-and-patches.zip'; paths=@('README.md','build-scripts','docs','installer','patches','tools','extension/bin/hero_input.py','extension/bin/hero_input_trace.py','extension/bin/launch-vcmi.sh','extension/bin/vcmi-launcher.py')},
+            @{root='.'; ref='v1.0.2'; name='kindle-build-and-patches.zip'; paths=@('README.md','build-scripts','docs','installer','patches','tools','extension/bin/hero_input.py','extension/bin/hero_input_trace.py','extension/bin/launch-vcmi.sh','extension/bin/vcmi-launcher.py')},
             @{root='vendor/vcmi'; ref='6901839ae9760dfcd1d5ff2c4aa4ef6968fee752'; name='vcmi-1.7.5.zip'; paths=@()},
             @{root='vendor/vcmi/AI/FuzzyLite'; ref='13b3122f5c353c0389ed4e66041d548c44ec9df6'; name='FuzzyLite.zip'; paths=@()},
             @{root='vendor/vcmi/dependencies'; ref='2e1924490c80547a8f85ed88aca29223057e832b'; name='vcmi-dependencies.zip'; paths=@()}
@@ -59,6 +63,7 @@ jobs:
 
           The source archive includes the pinned VCMI 1.7.5 source, the nested dependencies used by the build, our patches, build scripts and installer source. See [runtime provenance](https://github.com/przemsiedl/VCMI-KINDLE-KUAL/blob/v1.0.2/docs/BUILD-AND-LICENSES.md) and [Debian packages and source versions](https://github.com/przemsiedl/VCMI-KINDLE-KUAL/blob/v1.0.2/docs/DEBIAN-PACKAGES.md) for the bundled runtime.
           "@
+          if ((gh release view v1.0.2 --json isDraft --jq '.isDraft' 2>$null) -eq 'false') { exit 0 }
           gh release create v1.0.2 --verify-tag --draft --title 'VCMI for Kindle 1.0.2' --notes "$notes" dist/v1.0.2/Install-Vcmi-Kindle.exe dist/installer.sha256 dist/VCMI-Kindle-sources.zip
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           gh release edit v1.0.2 --draft=false
