@@ -12,7 +12,8 @@ UPSTREAM_AUDIO = "extension/engine/Mods/vcmi/Content/Sounds/we5.wav"
 UPSTREAM_AUDIO_BLOB = b"47901221e184fd2074be4aad377096b2d0aaa57b"
 INSTALL_FILES = ("README.md", "docs", "tools/prepare-game-data.py", "tools/animation-frames.json",
                  "tools/make-white-cursors.py", "tools/make-map-flags.py",
-                 "tools/make-town-contrast.py", "tools/make-hero-bars.py")
+                 "tools/make-town-contrast.py", "tools/make-hero-bars.py",
+                 "installer/Install-Vcmi-Kindle.exe")
 PRIVATE = re.compile(r"(?:^|/)(?:profile|saves|maps|mp3|__pycache__)(?:/|$)|"
                      r"\.(?:lod|snd|vid|h3m|img|vsgm\d|vcgm\d|log|zip|7z|mp3|wav|pyc)$", re.I)
 
@@ -47,7 +48,7 @@ def make_archive():
     command = ["git", "-c", f"safe.directory={ROOT.as_posix()}", "-C", str(ROOT), "cat-file", "--batch"]
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
-    target = dist / "VCMI-Kindle-KUAL-v1.0.0.zip"
+    target = dist / "VCMI-Kindle-KUAL-v1.0.1.zip"
     partial = target.with_suffix(".zip.tmp")
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as blobs:
         with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED, compresslevel=5) as archive:
@@ -58,7 +59,12 @@ def make_archive():
                 if obj != digest or kind != b"blob":
                     raise ValueError(f"Unexpected object for {name}")
                 remaining = int(length)
-                dest = PurePosixPath("vcmi-kindle", *PurePosixPath(name).parts[1:]).as_posix() if name.startswith("extension/") else name
+                if name.startswith("extension/"):
+                    dest = PurePosixPath("vcmi-kindle", *PurePosixPath(name).parts[1:]).as_posix()
+                elif name == "installer/Install-Vcmi-Kindle.exe":
+                    dest = "Install-Vcmi-Kindle.exe"
+                else:
+                    dest = name
                 item = zipfile.ZipInfo(dest)
                 item.create_system = 3
                 item.external_attr = int(mode, 8) << 16

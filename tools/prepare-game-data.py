@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import shutil
 import struct
-import subprocess
+import runpy
 import sys
 import tempfile
 import zipfile
@@ -64,10 +64,8 @@ def archives(source, extension, stage, no_assets):
     conf = stage / 'engine/config'
     conf.mkdir(parents=True)
     shutil.copyfile(extension / 'engine/config/cursors.json', conf / 'cursors.json')
-    subprocess.run([sys.executable, str(ROOT / 'make-white-cursors.py'), str(stage),
-                    str(originals['H3sprite.lod'])], check=True)
-    subprocess.run([sys.executable, str(ROOT / 'make-map-flags.py'), str(stage),
-                    str(originals['H3sprite.lod'])], check=True)
+    for generator in ('make-white-cursors.py', 'make-map-flags.py'):
+        runpy.run_path(str(ROOT / generator))['build'](stage, originals['H3sprite.lod'])
 
     if not no_assets:
         selected = [(directory, case_path(source, directory, optional=directory != 'Data'))

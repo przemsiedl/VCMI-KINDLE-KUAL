@@ -1,26 +1,38 @@
-# VCMI for Kindle (KUAL) — V1.0.0
+# VCMI for Kindle (KUAL) — V1.0.1
 
 Run Heroes of Might and Magic III with **VCMI 1.7.5** on a Kindle Paperwhite 11 (PW5), natively on the Kindle host. The extension includes the ARM hard-float engine and a private runtime. It does not need a Debian image, chroot or SSH. Tested on firmware 5.19.2; other models or releases are not verified.
 
-## Install
+## Install on Windows
 
-1. Use a Kindle with KUAL already installed. On your computer, clone this repository. Leave the existing Kindle extension untouched until the new copy is ready.
-2. Locate an installed copy of **Heroes III Complete** or **Shadow of Death**, not the 2015 HD Edition. Use the directory containing **Data**, **Maps**, and optionally **Mp3**. Do not copy the Windows executables. Python 3 is required on the computer to generate the mods.
-3. From the repository directory, run the command below. It imports your local data and builds the E Ink animation and cursor mods from it. Neither the original data nor the generated assets belong in Git.
+1. Extract the entire release ZIP. Do not start the installer from inside the ZIP.
+2. Close the game on the Kindle and connect it by USB.
+3. Double-click **Install-Vcmi-Kindle.exe**. Select the folder of your installed
+   **Heroes III Complete** or **Shadow of Death** (not the 2015 HD Edition),
+   then the Kindle's **extensions** folder, such as `D:\extensions`.
+4. Click **Install**. The installer copies the engine, imports your own game
+   data and generates the E Ink assets locally. No Python, Internet connection,
+   image, or SSH access is needed to run it.
+5. Safely eject the Kindle. In KUAL, open **VCMI for Kindle → Play (E Ink)** or
+   **Play (E Ink: Slow Animations)**.
 
-   Windows (PowerShell):
+An existing VCMI for Kindle installation is updated only after you confirm.
+The installer preserves its saves and settings and moves the previous
+installation to **vcmi-kindle-backups** beside **extensions**. Other KUAL
+extensions are not changed.
 
-   ~~~powershell
-   py -3 .\tools\prepare-game-data.py "C:\Path\To\Heroes III"
-   ~~~
+### Manual installation (Linux or Windows)
 
-   Linux / macOS:
+You can run the included offline preparation tool with Python 3 if you prefer
+a manual install:
 
-   ~~~sh
-   python3 tools/prepare-game-data.py "/path/to/Heroes III"
-   ~~~
+```sh
+python3 tools/prepare-game-data.py "/path/to/Heroes III" --extension vcmi-kindle
+```
 
-4. Exit VCMI before plugging the Kindle in. Copy the **contents of the repository's extension folder** to a single extension folder, for example **D:\extensions\vcmi-kindle** on Windows or **/mnt/us/extensions/vcmi-kindle** from the Kindle shell. The folder name is flexible, but no second copy with the same KUAL ID may remain under **extensions**. If upgrading, back up your existing **profile/data/vcmi** first; preserve its **Saves** directory. Safely eject the Kindle, reopen KUAL and select **VCMI for Kindle**.
+On Windows use `py -3` in place of `python3`. In a Git checkout use
+`--extension extension`. Copy the prepared folder to the Kindle's **extensions**
+folder, then safely eject. The folder name is flexible, but there must be only
+one extension in that directory with the V1 KUAL ID.
 
 ### Where the game data goes
 
@@ -86,12 +98,21 @@ compiler. `JOBS` defaults to 1.
 Run `python3 tools/test-hero-input.py` and `python3 tools/check-menu.py` for the
 launcher checks (the latter requires POSIX `sh`). Run
 `python3 build-scripts/package-kual.py` from the committed repository to create
-`dist/VCMI-Kindle-KUAL-v1.0.0.zip` from the Git index. The ZIP includes the extension, English instructions,
-license notices, and the local preparation tools. From the extracted ZIP,
-pass `--extension vcmi-kindle` when running the data preparation script.
+`dist/VCMI-Kindle-KUAL-v1.0.1.zip` from the Git index. The ZIP includes the standalone Windows installer, extension,
+English instructions, license notices, and the manual preparation tools.
 The package
 excludes the installed profile, saved games, and generated assets derived from
 commercial game data; run the local data preparation step after extraction.
+
+On Windows, rebuild the installer using a Python development environment with
+PyInstaller 6.22.3:
+
+```powershell
+.\build-scripts\build-windows-installer.ps1 -Python python
+```
+
+The packaged installer runs on 64-bit Windows. The included Kindle engine is
+a separate 32-bit ARM hard-float binary.
 
 ## Engine patches
 
