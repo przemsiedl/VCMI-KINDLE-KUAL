@@ -1,0 +1,65 @@
+name: Publish VCMI for Kindle 1.0.2
+on:
+  push:
+    tags: [v1.0.2]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.5'
+          architecture: x64
+      - name: Build and verify standalone Windows installer
+        shell: pwsh
+        run: |
+          python -m pip install PyInstaller==6.22.3
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./build-scripts/build-windows-installer.ps1 -Python python
+          $exe = 'dist/v1.0.2/Install-Vcmi-Kindle.exe'
+          python -c "from PyInstaller.archive.readers import CArchiveReader; from pathlib import PureWindowsPath; names={PureWindowsPath(n).as_posix().lower() for n in CArchiveReader('dist/v1.0.2/Install-Vcmi-Kindle.exe').toc}; assert 'vcmi-kindle/engine/vcmiclient' in names; assert not any(n.endswith(('.lod','.snd','.vid','.h3m','.img','.vsgm1','.vcgm1')) or '/profile/' in n for n in names)"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $exeHash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$exeHash  Install-Vcmi-Kindle.exe" | Set-Content -Encoding ascii 'dist/installer.sha256'
+      - name: Archive the pinned source trees and Kindle patches
+        shell: pwsh
+        run: |
+          git submodule update --init vendor/vcmi
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -C vendor/vcmi submodule update --init AI/FuzzyLite dependencies
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $dir = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/kindle-sources"
+          $archives = @(
+            @{root='.'; ref=$env:GITHUB_SHA; name='kindle-build-and-patches.zip'; paths=@('README.md','build-scripts','docs','installer','patches','tools','extension/bin/hero_input.py','extension/bin/hero_input_trace.py','extension/bin/launch-vcmi.sh','extension/bin/vcmi-launcher.py')},
+            @{root='vendor/vcmi'; ref='6901839ae9760dfcd1d5ff2c4aa4ef6968fee752'; name='vcmi-1.7.5.zip'; paths=@()},
+            @{root='vendor/vcmi/AI/FuzzyLite'; ref='13b3122f5c353c0389ed4e66041d548c44ec9df6'; name='FuzzyLite.zip'; paths=@()},
+            @{root='vendor/vcmi/dependencies'; ref='2e1924490c80547a8f85ed88aca29223057e832b'; name='vcmi-dependencies.zip'; paths=@()}
+          )
+          foreach ($item in $archives) {
+            $paths = $item.paths
+            $path = Join-Path $dir.FullName $item.name
+            git -C $item.root archive --format=zip "--output=$path" $item.ref -- @paths
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          Compress-Archive -Path "$($dir.FullName)/*.zip" -DestinationPath 'dist/VCMI-Kindle-sources.zip'
+      - name: Upload assets and publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @"
+          Run Install-Vcmi-Kindle.exe directly on 64-bit Windows. Select your existing Heroes III Complete or Shadow of Death installation and the Kindle extensions directory. The installer does not contain original game assets. The installer is unsigned.
+
+          The source archive includes the pinned VCMI 1.7.5 source, the nested dependencies used by the build, our patches, build scripts and installer source. See [runtime provenance](https://github.com/przemsiedl/VCMI-KINDLE-KUAL/blob/v1.0.2/docs/BUILD-AND-LICENSES.md) and [Debian packages and source versions](https://github.com/przemsiedl/VCMI-KINDLE-KUAL/blob/v1.0.2/docs/DEBIAN-PACKAGES.md) for the bundled runtime.
+          "@
+          gh release create v1.0.2 --verify-tag --draft --title 'VCMI for Kindle 1.0.2' --notes "$notes" dist/v1.0.2/Install-Vcmi-Kindle.exe dist/installer.sha256 dist/VCMI-Kindle-sources.zip
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          gh release edit v1.0.2 --draft=false
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
